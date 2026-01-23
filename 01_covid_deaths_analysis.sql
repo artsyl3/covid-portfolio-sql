@@ -10,3 +10,24 @@ From CovidDeaths
 Where location like '%states%'
 order by 1,2
 
+-- Compare total cases vs population
+-- Shows what percentage of population got covid in Germany
+
+Select date, total_cases, population, (total_cases/population)*100 as Percentage_of_death
+From CovidDeaths
+Where location = 'germany'
+order by 1,2
+
+-- Looking at countries with highest infection rate compare to population
+
+Select location, Max(total_cases) as InfectionCount, population, Max((total_cases/population))*100 as PercentageOfPopulationInfected
+From CovidDeaths
+Group by Location, population
+order by 4 Desc
+
+--Searching for countries with highest Death count per population
+
+Select location, Max(cast(total_deaths as int)) as DeathCount, Max((total_deaths/population))*100 as PercentageOfPopulationDeaths
+From CovidDeaths
+Group by Location
+order by 2 Desc

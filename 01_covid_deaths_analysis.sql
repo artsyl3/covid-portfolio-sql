@@ -25,9 +25,28 @@ From CovidDeaths
 Group by Location, population
 order by 4 Desc
 
---Searching for countries with highest Death count per population
+-- Searching for countries with highest Death count per population
 
 Select location, Max(cast(total_deaths as int)) as DeathCount, Max((total_deaths/population))*100 as PercentageOfPopulationDeaths
 From CovidDeaths
+Where continent is not null
 Group by Location
 order by 2 Desc
+
+-- Searching for continent with highest death count per population
+
+Select continent, Max(cast(total_deaths as int)) as DeathCount, Max((total_deaths/population))*100 as PercentageOfPopulationDeaths
+From CovidDeaths
+Where continent is not null
+Group by continent
+order by 2 Desc
+
+-- Global Numbers
+
+Select date, Sum(new_cases) as Total_new_cases, Sum(cast(new_deaths as int)) as Total_new_deaths,
+Sum(cast(new_deaths as int))/Sum(new_cases)*100 as DeathPercentage
+From CovidDeaths
+Where continent is not null
+group by date
+order by 1,2
+

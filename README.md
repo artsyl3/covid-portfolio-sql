@@ -3,10 +3,13 @@
 This project explores COVID-19 data using SQL.  
 
 ## 📊 Dataset
-- CovidDeaths
-- CovidVaccinations
+The data used in this project comes from public COVID-19 datasets.
+The original data was cleaned and split into two Excel files:
 
-The data was imported from Excel into SQL Server.
+- covid_deaths.xlsx
+- covid_vaccinations.xlsx
+
+These files are stored in the `/data` folder and were imported into SQL Server for analysis.
 
 ## 🛠 Tools Used
 - SQL Server

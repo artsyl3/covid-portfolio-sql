@@ -50,3 +50,13 @@ Where continent is not null
 group by date
 order by 1,2
 
+-- Join to tables (deaths and vacination)
+
+-- Searching for total populations vs vacinations
+
+Select dea.continent, dea.location, dea.date, dea.population,vac.new_vaccinations,
+Sum(cast(vac.new_vaccinations as int)) OVER (partition by dea.location order by dea.date) as rolling_people_vaccinated  From CovidDeaths dea
+join CovidVacination vac 
+on dea.location = vac.location and dea.date = vac.date
+where dea.continent is not null
+order by 2,3

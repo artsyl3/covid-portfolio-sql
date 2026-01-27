@@ -1,3 +1,4 @@
+
 -- Select the data that I want to use
 
 Select Location, date, total_cases, new_cases, total_deaths, population From CovidDeaths
@@ -53,10 +54,57 @@ order by 1,2
 -- Join to tables (deaths and vacination)
 
 -- Searching for total populations vs vacinations
-
 Select dea.continent, dea.location, dea.date, dea.population,vac.new_vaccinations,
 Sum(cast(vac.new_vaccinations as int)) OVER (partition by dea.location order by dea.date) as rolling_people_vaccinated  From CovidDeaths dea
 join CovidVacination vac 
 on dea.location = vac.location and dea.date = vac.date
 where dea.continent is not null
 order by 2,3
+
+
+
+-- use CTE
+
+With PopvsVac (continent, location, date, population, new_vaccinations, rolling_people_vaccinated)
+as 
+(Select dea.continent, dea.location, dea.date, dea.population,vac.new_vaccinations,
+Sum(cast(vac.new_vaccinations as int)) OVER (partition by dea.location order by dea.date) as rolling_people_vaccinated  From CovidDeaths dea
+join CovidVacination vac 
+on dea.location = vac.location and dea.date = vac.date
+where dea.continent is not null
+)
+
+Select *,(rolling_people_vaccinated/population)*100
+from PopvsVac
+
+-- Temp Table
+
+Drop  table if exists #PercentPopulationVaccinated
+create Table #PercentPopulationVaccinated(
+continent nvarchar(250), location nvarchar(250), date datetime, population numeric, 
+new_vaccinations numeric, rolling_people_vaccinated numeric)
+
+insert into #PercentPopulationVaccinated
+Select dea.continent, dea.location, dea.date, dea.population,vac.new_vaccinations,
+Sum(cast(vac.new_vaccinations as int)) OVER (partition by dea.location order by dea.date) as rolling_people_vaccinated  From CovidDeaths dea
+join CovidVacination vac 
+on dea.location = vac.location and dea.date = vac.date
+--where dea.continent is not null
+
+
+Select *,(rolling_people_vaccinated/population)*100
+from #PercentPopulationVaccinated
+order by 1,2
+
+
+-- creating view to store for later visualizations
+
+Create view PercentPopulationVaccinated as 
+Select dea.continent, dea.location, dea.date, dea.population,vac.new_vaccinations,
+Sum(cast(vac.new_vaccinations as int)) OVER (partition by dea.location order by dea.date) as rolling_people_vaccinated  From CovidDeaths dea
+join CovidVacination vac 
+on dea.location = vac.location and dea.date = vac.date
+where dea.continent is not null
+--order by 2,3
+
+Select * From PercentPopulationVaccinated

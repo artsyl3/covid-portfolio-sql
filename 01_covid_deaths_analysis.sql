@@ -105,6 +105,6 @@ Sum(cast(vac.new_vaccinations as int)) OVER (partition by dea.location order by 
 join CovidVacination vac 
 on dea.location = vac.location and dea.date = vac.date
 where dea.continent is not null
---order by 2,3
+--order by 3
 
 Select * From PercentPopulationVaccinated
